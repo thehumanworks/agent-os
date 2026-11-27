@@ -1,0 +1,42 @@
+[settings]
+color = true
+minimum_release_age = "0"
+experimental = true
+
+[settings.npm]
+shell_out = true
+
+[tool_alias]
+avlt = "pypi:git+https://github.com/thehumanworks/agent-vault"
+cns = "github:thehumanworks/capnshell"
+
+[tools]
+avlt = "latest"
+gh = "latest"
+neovim = "latest"
+node = "latest"
+cns = "latest"
+doppler = "latest"
+age = "latest"
+codex = "latest"
+pi = "latest"
+uv = "latest"
+
+[wrappers.pi]
+command = "avlt"
+args = [
+  "-p","agents",
+  "-c","pi",
+  "pi"
+]
+
+[wrappers.codex]
+command = "avlt"
+args = [
+  "-p","agents",
+  "-c","codex",
+  "codex"
+]
+
+[env]
+IS_SANDBOX=1
