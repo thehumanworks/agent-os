@@ -38,5 +38,13 @@ args = [
   "codex"
 ]
 
+[bootstrap.mise_shell_activate]
+bash = true
+zsh = true
+
+[dotfiles]
+"~/.bash_profile/activate-rc" = { line = "if [[ -f ~/.bashrc ]]; then . ~/.bashrc; fi", position = "prepend" }
+"~/.gitconfig" = { source = "dotfiles/.gitconfig", mode = "symlink" }
+
 [env]
 IS_SANDBOX=1

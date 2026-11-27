@@ -1,0 +1,11 @@
+[init]
+	defaultBranch = main
+[user]
+	name = Tomas Roda
+	email = rodat.dev@proton.me
+[credential "https://github.com"]
+	helper = 
+	helper = !mise exec gh -- gh auth git-credential
+[credential "https://gist.github.com"]
+	helper = 
+	helper = !mise exec gh -- gh auth git-credential
