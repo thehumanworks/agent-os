@@ -1,0 +1,21 @@
+# Module: containers (podman, the engine `mise oci run` prefers over docker).
+# Select with `env = ["containers", ...]` in miserc.local.toml on workstations; leave it
+# off sandboxes and containers, which usually can't run rootless podman themselves.
+
+[bootstrap.packages]
+# Linux: rootless podman (uidmap for subuid/subgid mapping, passt for networking).
+"apt:podman" = "latest"
+"apt:uidmap" = "latest"
+"apt:passt" = "latest"
+# macOS: podman runs containers in a VM (`podman machine`), set up below.
+"brew:podman" = { os = "macos" }
+
+[tasks."bootstrap:podman"]
+description = "macOS: create and start the podman VM if needed (no-op on Linux)"
+shell = "bash -c"
+run = '''
+[[ $(uname -s) == Darwin ]] && command -v podman >/dev/null || exit 0
+podman machine inspect >/dev/null 2>&1 || podman machine init
+# grep, not podman's Go-template --format: mise renders task scripts as Tera templates
+podman machine inspect 2>/dev/null | grep -q '"State": *"running"' || podman machine start
+'''

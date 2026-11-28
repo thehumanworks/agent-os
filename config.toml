@@ -42,8 +42,9 @@ wit = "github:thehumanworks/wit"
 brain = "pypi:git+https://github.com/thehumanworks/brain"
 kbtd = "pypi:git+https://github.com/thehumanworks/kbtd"
 
-# Modules (selected per machine in miserc.local.toml, e.g. `env = ["work"]`):
-#   config.work.toml    leadforensics GHE host + login
+# Modules (selected per machine in miserc.local.toml, e.g. `env = ["work", "containers"]`):
+#   config.work.toml        leadforensics GHE host + login
+#   config.containers.toml  podman for `mise oci run`
 # OS files (config.linux.toml / config.macos.toml) load automatically via auto_env.
 
 [tools]

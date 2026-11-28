@@ -9,6 +9,7 @@ Global mise config (`~/.config/mise`) for WSL, Linux sandboxes and Apple Silicon
 | `config.toml` | always | agents (codex, claude, pi, avlt wrappers, `~/.pi` config), tools, CLI, git, shell activation, github.com login |
 | `config.linux.toml` / `config.macos.toml` | automatically per OS (`auto_env`) | apt / brew packages, macOS defaults |
 | `config.work.toml` | module `work` | leadforensics GHE host + login |
+| `config.containers.toml` | module `containers` | podman for `mise oci run` (VM on macOS) |
 | `miserc.local.toml` | this machine only (gitignored) | which modules to load |
 
 Leave `work` off sandboxes so they never receive a work token.
