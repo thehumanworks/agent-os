@@ -242,12 +242,18 @@ run = [
 "~/.editorconfig" = { source = "dotfiles/editorconfig", mode = "symlink" }
 
 # agents
+# App-written files get two entries: a seed copy when the file is missing (the only form
+# `mise oci build` packages, so images get them too) and a merge of our keys afterwards.
+"~/.claude/settings.json" = { source = "dotfiles/claude/settings.json", mode = "copy", create_if_missing = true }
 "~/.claude/settings.json/shared" = { source = "dotfiles/claude/settings.json", merge = true }
+"~/.codex/config.toml" = { source = "dotfiles/codex/config.toml", mode = "copy", create_if_missing = true }
 "~/.codex/config.toml/shared" = { source = "dotfiles/codex/config.toml", merge = true }
+"~/.pi/agent/settings.json" = { source = "dotfiles/pi/agent/settings.json", mode = "copy", create_if_missing = true }
 "~/.pi/agent/settings.json/shared" = { source = "dotfiles/pi/agent/settings.json", merge = true }
 "~/.pi/agent/models.json" = { source = "dotfiles/pi/agent/models.json", mode = "symlink" }
 "~/.pi/agent/mcp.json" = { source = "dotfiles/pi/agent/mcp.json", mode = "symlink" }
 # defaults only: live TUI toggles stay with pi
+"~/.pi/agent/open-tui.json" = { source = "dotfiles/pi/agent/open-tui.json", mode = "copy", create_if_missing = true }
 "~/.pi/agent/open-tui.json/defaults" = { source = "dotfiles/pi/agent/open-tui.json", merge = "missing" }
 
 # lazygit reads a different directory on macOS

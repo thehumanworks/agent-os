@@ -39,7 +39,11 @@ deploys it on `mise bootstrap` (or `mise dot apply`).
 - Merged into per-machine files (our keys enforced, app state stays local): Claude Code
   and pi settings, `~/.codex/config.toml`; pi `open-tui.json` is only seeded.
 - A machine that keeps home-manager turns its entries off in a gitignored
-  `config.local.toml` (`"<target>" = { enabled = false }`).
+  `config.local.toml`. Repeat each entry's `source` and `mode` next to
+  `enabled = false`: `mise oci build --include-global` ignores `enabled` and otherwise
+  looks for the file under `~/.dotfiles`.
+- `mise oci` images only package whole-file entries, so every merged file also has a
+  `create_if_missing` copy that seeds it.
 - Neovim plugins install through `vim.pack` and are pinned in
   `dotfiles/nvim/nvim-pack-lock.json`; the `bootstrap:nvim` task pre-installs them and
   builds the treesitter parsers (needs a C compiler).
