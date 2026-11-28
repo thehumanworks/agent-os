@@ -42,6 +42,12 @@ args = [
 bash = true
 zsh = true
 
+[bootstrap.hooks]
+post-tools = { run = '''
+mise run ghs -p tools -c gh
+mise run ghs -p tools -c ghe -h leadforensics.ghe.com
+''' }
+
 [dotfiles]
 "~/.bash_profile/activate-rc" = { line = "if [[ -f ~/.bashrc ]]; then . ~/.bashrc; fi", position = "prepend" }
 "~/.gitconfig" = { source = "dotfiles/.gitconfig", mode = "symlink" }

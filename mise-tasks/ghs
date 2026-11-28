@@ -1,0 +1,14 @@
+#!/usr/bin/env -S mise exec doppler@latest gh@latest -- bash
+#MISE description="Sets up git and github"
+#USAGE flag "-p --project <name>" help="doppler project" env="DOPPLER_PROJECT"
+#USAGE flag "-c --config <config>" help="Set a doppler config to pull GH_TOKEN from" env="DOPPLER_CONFIG"
+#USAGE flag "-h --hostname <hostname>" help="Github's hostname. Default is github.com" env="GH_HOST" default="github.com"
+
+set -euo pipefail
+
+project="$usage_project"
+config="$usage_config"
+hostname="$usage_hostname"
+
+doppler secrets get GH_TOKEN -p "$project" -c "$config" --plain | gh -h "$hostname" auth login --with-token
+gh auth setup-git
