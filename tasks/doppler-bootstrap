@@ -1,0 +1,12 @@
+#!/usr/bin/env -S mise exec doppler -- bash
+#MISE description="Save the doppler token to keyring via 'doppler configure' instead of requiring an env var."
+set -euo pipefail
+
+if [[ -z "$DOPPLER_TOKEN" ]]; then
+  echo "set the DOPPLER_TOKEN and then rerun the task via 'mise run doppler-bootstrap'"
+  exit 0
+fi
+
+doppler configure set token \
+  --scope "/" \
+  "$DOPPLER_TOKEN"

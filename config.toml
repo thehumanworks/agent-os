@@ -216,6 +216,9 @@ if [[ $(uname -s) == Darwin ]] || systemctl --user show-environment >/dev/null 2
 fi
 '''
 
+[tasks."bootstrap:doppler"]
+run = "mise run doppler-bootstrap"
+
 [tasks.drift]
 description = "Exit non-zero when this machine differs from the config"
 shell = "bash -c"
