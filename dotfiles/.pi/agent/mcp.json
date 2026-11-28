@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "exa": {
+      "url": "https://mcp.exa.ai/mcp",
+      "type": "http",
+      "description": "Exa powered web search",
+      "headers": { "Authorization": "Bearer ${EXA_API_KEY}" }
+    }
+  }
+}

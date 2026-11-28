@@ -58,6 +58,7 @@ mise run ghs -p tools -c ghe -h leadforensics.ghe.com
 # agents
 "~/.pi/agent/settings.json" = { source = "dotfiles/.pi/agent/settings.json", mode = "symlink" }
 "~/.pi/agent/models.json" = { source = "dotfiles/.pi/agent/models.json", mode = "symlink" }
+"~/.pi/agent/mcp.json" = { source = "dotfiles/.pi/agent/mcp.json", mode = "symlink" }
 
 [env]
 IS_SANDBOX=1
