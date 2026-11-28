@@ -21,6 +21,7 @@ age = "latest"
 codex = "latest"
 pi = "latest"
 uv = "latest"
+fnox = "latest"
 
 [wrappers.pi]
 command = "avlt"
