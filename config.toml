@@ -61,7 +61,7 @@ neovim = "0.12.6"
 node = "26.13.1"
 cns = "latest"
 doppler = "3.77.1"
-lightpanda = "latest"
+lightpanda = { version = "latest", lazy = true, lazy_bins = ["lightpanda"] }
 age = "1.3.2"
 uv = "0.13.10"
 ripgrep = "16.0.0"
@@ -79,17 +79,17 @@ yq = "4.54.3"
 bat = "0.27.0"
 eza = "0.23.5"
 zoxide = "0.10.0"
-sd = "1.1.0"
+sd = { version = "1.1.0", lazy = true }
 btop = "1.4.8"
-watchexec = "2.8.0"
-just = "1.59.0"
-ast-grep = "0.51.3"
+watchexec = { version = "2.8.0", lazy = true }
+just = { version = "1.59.0", lazy = true }
+ast-grep = { version = "0.51.3", lazy = true }
 usage = "7.4.1"
 
 # git
 delta = "0.22.0"
-difftastic = "0.72.0"
-lazygit = "0.66.3"
+difftastic = { version = "0.72.0", lazy = true }
+lazygit = { version = "0.66.3", lazy = true }
 lefthook = "2.2.4"
 git-lfs = "3.8.1"
 
@@ -120,7 +120,7 @@ sops = "3.13.3"
 gitleaks = "8.30.1"
 
 # productivity
-kbtd = "latest"
+kbtd = { version = "latest", lazy = true, lazy_bins = ["kbtd"] }
 twg = "1.4.8"
 jiradiff = "latest"
 
@@ -190,7 +190,13 @@ run = "mise run ghs -p tools -c gh"
 
 [tasks."bootstrap:nvim"]
 description = "Install neovim plugins (vim.pack) and treesitter parsers headless"
-run = "nvim --headless -c 'lua require(\"home.plugins\").sync()' -c 'qa'"
+# Script mode skips init.lua's background install and reports Lua failures to mise.
+# At tree-sitter's default -O2, GCC can exhaust memory on gitcommit even building alone.
+run = '''
+CFLAGS="${CFLAGS:+$CFLAGS }-O1" nvim -l - <<'LUA'
+require("home.plugins").setup({ sync = true })
+LUA
+'''
 
 [tasks."bootstrap:brain"]
 description = "Set up brain: session-start hooks for Claude Code, Codex and Pi, plus the indexing service"
@@ -212,10 +218,18 @@ fi
 
 [tasks.drift]
 description = "Exit non-zero when this machine differs from the config"
-run = [
-  "mise bootstrap status --missing",
-  "mise bootstrap plan --detailed-exitcode",
-]
+shell = "bash -c"
+run = '''
+set -euo pipefail
+# Check required tool versions before ignoring any absences.
+mise install --dry-run-code
+# bootstrap status also counts uninstalled lazy tools as missing. Exclude only the
+# remaining missing tools for that command; preserve existing disable_tools settings.
+disabled=$(mise settings get disable_tools)
+skip=$(mise ls --current --missing --json | jq -r --argjson disabled "$disabled" '(keys + $disabled) | unique | join(",")')
+MISE_DISABLE_TOOLS="$skip" mise bootstrap status --missing
+mise bootstrap plan --detailed-exitcode
+'''
 
 # Ported from ~/.config/home-manager. Files only we write are symlinks into this repo.
 # Files an app also writes (gh, codex, Claude Code, pi settings) are real files per machine

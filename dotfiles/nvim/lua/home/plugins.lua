@@ -31,31 +31,25 @@ M.parsers = {
 	"tsx", "typescript", "vim", "vimdoc", "xml", "yaml",
 }
 
-local function missing_parsers()
-	local ok, ts = pcall(require, "nvim-treesitter")
-	if not ok then
-		return nil, {}
+-- Interactive startup installs in the background; bootstrap waits for the same queue.
+function M.setup(opts)
+	vim.pack.add(M.specs, { confirm = false })
+	local sync = opts and opts.sync
+	if not sync and vim.fn.executable("tree-sitter") ~= 1 then
+		return
 	end
+
+	local ts = require("nvim-treesitter")
 	local installed = ts.get_installed()
-	return ts, vim.tbl_filter(function(p)
+	local missing = vim.tbl_filter(function(p)
 		return not vim.list_contains(installed, p)
 	end, M.parsers)
-end
-
-function M.setup()
-	vim.pack.add(M.specs, { confirm = false })
-	-- Missing parsers install in the background; buffers pick them up once built.
-	local ts, missing = missing_parsers()
-	if ts and #missing > 0 and vim.fn.executable("tree-sitter") == 1 then
-		ts.install(missing)
-	end
-end
-
--- Headless install used by `mise bootstrap` (task bootstrap:nvim). Safe to rerun.
-function M.sync()
-	local ts, missing = missing_parsers()
-	if ts and #missing > 0 then
-		ts.install(missing):wait(600000)
+	if #missing > 0 then
+		-- Avoid competing C compilers on memory-limited hosts.
+		local task = ts.install(missing, { max_jobs = 1 })
+		if sync then
+			assert(task:wait(600000), "Failed to install Treesitter parsers")
+		end
 	end
 end
 

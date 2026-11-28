@@ -9,7 +9,8 @@ Usage: mise run oci -- (or ~/oci.sh) [OPTIONS] [MISE OCI RUN FLAGS] [-- CMD...]
 
 Run a local smoke test with mise and Podman. Requires nix and mise on PATH.
 Nix provides Podman and Bubblewrap without sudo or a profile install.
-The first run may download those packages.
+Building also installs missing mise tools (including lazy tools) on the host.
+Use --image-dir to run an existing layout without preparing or building it.
 For browser login with a loopback callback:
   ./mise-oci.sh --network host -it -- bash
 
@@ -49,6 +50,8 @@ fi
 unset MISE_OCI_IN_NIX_SHELL
 
 network=pasta
+build=true
+install_args=()
 mise_args=()
 ports=()
 secret_mounts=()
@@ -58,6 +61,21 @@ while (($#)); do
   --)
     mise_args+=("$@")
     break
+    ;;
+  --image-dir | --image-dir=*)
+    build=false
+    mise_args+=("$1")
+    ;;
+  # Preparation must see the same project, environment, and lock policy as the build.
+  -C | --cd | -E)
+    [[ $# -ge 2 ]] || die "$flag requires a value"
+    install_args+=("$1" "$2")
+    mise_args+=("$1" "$2")
+    shift
+    ;;
+  -C?* | --cd=* | -E?* | --locked | -y | --yes)
+    install_args+=("$1")
+    mise_args+=("$1")
     ;;
   --network | --publish | -p | --secret)
     if [[ $1 == *=* ]]; then
@@ -175,11 +193,15 @@ done
 # which needs real root. This run is rootless, so skip system packages in the build and
 # start from a Debian image that already carries what those apt entries provide (git,
 # curl, ssh, build tools, pkg-config, libssl-dev). Pass --from to pick another base.
-from_args=(--from buildpack-deps:bookworm)
-for arg in "${mise_args[@]}"; do
-  [[ $arg == -- ]] && break
-  [[ $arg == --from || $arg == --from=* ]] && from_args=()
-done
+build_args=()
+if "$build"; then
+  mise install --include-lazy "${install_args[@]}"
+  build_args=(--include-global --from buildpack-deps:bookworm)
+  for arg in "${mise_args[@]}"; do
+    [[ $arg == -- ]] && break
+    [[ $arg == --from || $arg == --from=* ]] && build_args=(--include-global)
+  done
+fi
 
 bwrap --die-with-parent --unshare-user --unshare-pid \
   --bind / / --dev-bind /dev /dev --proc /proc "${subids[@]}" \
@@ -188,4 +210,4 @@ bwrap --die-with-parent --unshare-user --unshare-pid \
   --setenv MISE_OCI_STATE "$state" \
   --setenv MISE_OCI_PODMAN "$podman_bin" \
   --setenv MISE_SYSTEM_PACKAGES_MANAGERS none \
-  mise oci run --engine podman --include-global "${from_args[@]}" "${mise_args[@]}"
+  mise oci run --engine podman "${build_args[@]}" "${mise_args[@]}"

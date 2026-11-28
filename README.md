@@ -28,6 +28,20 @@ If `~/.gitconfig` or other dotfiles already exist, add `--force-dotfiles` on the
 Doppler auth is only needed for the gh logins in the final `bootstrap` task; check it with
 `mise bootstrap secrets status`.
 
+## On-demand tools
+
+A normal bootstrap or bare `mise install` leaves eight tools for first use:
+`ast-grep`, `difftastic` (run `difft` or `git dft`), `just`, `kbtd`, `lazygit`,
+`lightpanda`, `sd`, and `watchexec`. Existing installations are not removed.
+Run `mise reshim` after editing lazy declarations by hand. A shim on PATH
+doesn't mean the tool is installed; use `mise which difft` to check.
+
+Use `mise install difftastic` to prepare one tool, or `mise install --include-lazy`
+before going offline. The `oci` task runs the latter on the builder for full images;
+do the same before a direct `mise oci build --include-global`. Reusing an existing
+layout with `--image-dir` doesn't need host tool installs. `mise run drift` checks
+required tools and bootstrap resources without counting unused lazy tools as drift.
+
 ## Dotfiles
 
 `dotfiles/<app>/` holds everything ported from home-manager; `[dotfiles]` in `config.toml`
@@ -47,7 +61,8 @@ deploys it on `mise bootstrap` (or `mise dot apply`).
   `create_if_missing` copy that seeds it.
 - Neovim plugins install through `vim.pack` and are pinned in
   `dotfiles/nvim/nvim-pack-lock.json`; the `bootstrap:nvim` task pre-installs them and
-  builds the treesitter parsers (needs a C compiler).
+  builds missing treesitter parsers one at a time with `-O1` to limit compiler memory use
+  (needs a C compiler). To retry just this step, run `mise run bootstrap:nvim`.
 - Kept out of this public repo: the work git identity (written from doppler by the work
   module's `ghe-identity` task) and the Docker MCP gateway URL.
 
