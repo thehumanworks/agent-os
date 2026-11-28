@@ -21,7 +21,9 @@ age = "latest"
 codex = "latest"
 pi = "latest"
 uv = "latest"
-fnox = "latest"
+ripgrep = "latest"
+fd = "latest"
+fzf = "latest"
 
 [wrappers.pi]
 command = "avlt"
@@ -52,6 +54,10 @@ mise run ghs -p tools -c ghe -h leadforensics.ghe.com
 [dotfiles]
 "~/.bash_profile/activate-rc" = { line = "if [[ -f ~/.bashrc ]]; then . ~/.bashrc; fi", position = "prepend" }
 "~/.gitconfig" = { source = "dotfiles/.gitconfig", mode = "symlink" }
+
+# agents
+"~/.pi/agent/settings.json" = { source = "dotfiles/.pi/agent/settings.json", mode = "symlink" }
+"~/.pi/agent/models.json" = { source = "dotfiles/.pi/agent/models.json", mode = "symlink" }
 
 [env]
 IS_SANDBOX=1

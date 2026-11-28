@@ -1,0 +1,4 @@
+[bootstrap.packages]
+"apt:gnupg" = "latest"
+"apt:ca-certificates" = "latest"
+"apt:build-essential" = "latest"
