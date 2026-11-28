@@ -1,0 +1,6 @@
+# Managed by mise (~/.config/mise/dotfiles/bash).
+# Login shells, including non-interactive ones such as an agent's `bash -lc`, get mise's
+# tools through its shims; interactive shells then fully activate mise in rc.bash.
+export PATH="$HOME/.local/bin:${MISE_DATA_DIR:-$HOME/.local/share/mise}/shims:$PATH"
+
+[[ -f ~/.bashrc ]] && . ~/.bashrc

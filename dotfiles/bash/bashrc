@@ -1,0 +1,2 @@
+# Managed by mise (~/.config/mise/dotfiles/bash). Put your own setup in rc.bash.
+[[ -r ~/.config/bash/rc.bash ]] && . ~/.config/bash/rc.bash

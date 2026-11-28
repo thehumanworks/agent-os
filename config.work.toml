@@ -1,0 +1,16 @@
+# Module: work (leadforensics GitHub Enterprise).
+# Select with `env = ["work", ...]` in miserc.local.toml. Leave it off sandboxes so they
+# never receive a work token.
+
+[settings.github]
+enterprise_hosts = ["leadforensics.ghe.com"]
+
+[tasks."bootstrap:ghe"]
+description = "Log gh into leadforensics.ghe.com from doppler"
+# after github.com: both logins write gh's hosts.yml
+depends = ["bootstrap:gh"]
+run = "mise run ghs -p tools -c ghe -h leadforensics.ghe.com"
+
+[tasks."bootstrap:ghe-identity"]
+description = "Write the work git identity for leadforensics.ghe.com repos from doppler"
+run = "mise run ghe-identity -p tools -c ghe"

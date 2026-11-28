@@ -1,4 +1,33 @@
+[settings]
+# Debian/Ubuntu CA bundle (from apt:ca-certificates); this path doesn't exist on macOS.
+extra_ca_certs = "/etc/ssl/certs/ca-certificates.crt"
+
 [bootstrap.packages]
-"apt:gnupg" = "latest"
-"apt:ca-certificates" = "latest"
 "apt:build-essential" = "latest"
+"apt:pkg-config" = "latest"   # native builds (cargo, pip wheels, node-gyp) look up libs with it
+"apt:libssl-dev" = "latest"   # the most common missing native dependency
+"apt:gopls" = "latest"        # Go language server for neovim (no mise package); needs Go from the project
+"apt:ca-certificates" = "latest"
+"apt:curl" = "latest"
+"apt:gnupg" = "latest"
+"apt:git" = "latest"
+"apt:openssh-client" = "latest"
+"apt:unzip" = "latest"
+"apt:zip" = "latest"
+"apt:xz-utils" = "latest"
+"apt:zstd" = "latest"
+"apt:rsync" = "latest"
+"apt:tmux" = "latest"
+"apt:bash-completion" = "latest"
+"apt:less" = "latest"
+"apt:file" = "latest"
+"apt:lsof" = "latest"
+"apt:procps" = "latest"
+"apt:dnsutils" = "latest"
+"apt:sqlite3" = "latest"
+"apt:locales" = "latest"
+
+[env]
+# Minimal images often leave LANG unset (POSIX), which breaks UTF-8 in tmux, python and
+# others. C.UTF-8 ships with glibc and needs no locale-gen. A LANG that's already set wins.
+LANG = "{{ get_env(name='LANG', default='C.UTF-8') }}"

@@ -1,0 +1,7 @@
+# Keys merged into ~/.codex/config.toml. Codex writes project trust and its own state
+# to that file, so it stays a real file; only these keys are enforced.
+model = "gpt-6.2-astra"
+model_reasoning_effort = "medium"
+service_tier = "default"
+# The doppler auth sync reads and writes auth.json; a keyring login would bypass it.
+cli_auth_credentials_store = "file"

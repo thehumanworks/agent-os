@@ -1,4 +1,4 @@
-#!/usr/bin/env -S mise exec doppler@latest gh@latest -- bash
+#!/usr/bin/env -S mise exec doppler gh -- bash
 #MISE description="Sets up git and github"
 #USAGE flag "-p --project <name>" help="doppler project" env="DOPPLER_PROJECT"
 #USAGE flag "-c --config <config>" help="Set a doppler config to pull GH_TOKEN from" env="DOPPLER_CONFIG"
@@ -10,5 +10,17 @@ project="$usage_project"
 config="$usage_config"
 hostname="$usage_hostname"
 
-doppler secrets get GH_TOKEN -p "$project" -c "$config" --plain | gh -h "$hostname" auth login --with-token
-gh auth setup-git
+# Offline check (no network): the active account for the host has a stored token.
+# Git's credential helper (`!gh auth git-credential`) is committed in dotfiles/.gitconfig,
+# so `gh auth setup-git` isn't needed (it would write machine-specific paths into the repo).
+if gh auth token -h "$hostname" >/dev/null 2>&1; then
+  echo "gh already set up for $hostname, skipping"
+  exit 0
+fi
+
+if [[ -z "${DOPPLER_TOKEN:-}" && -z "$(doppler configure get token --plain 2>/dev/null)" ]]; then
+  echo "ghs: doppler isn't authenticated; run 'doppler login' or set DOPPLER_TOKEN, then rerun 'mise run ghs'" >&2
+  exit 1
+fi
+
+doppler secrets get GH_TOKEN -p "$project" -c "$config" --plain | gh auth login -h "$hostname" --with-token

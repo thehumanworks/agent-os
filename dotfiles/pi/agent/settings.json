@@ -1,0 +1,56 @@
+{
+  "defaultProvider": "openai",
+  "defaultModel": "gpt-6.2-sol",
+  "enabledModels": [
+    "openai/gpt-6.2-sol",
+    "openai/gpt-6.2-astra",
+    "openai/gpt-6.1-terra",
+    "vercel-ai-gateway/google/gemini-4-neon",
+    "vercel-ai-gateway/google/gemini-4-carbon",
+    "vercel-ai-gateway/google/gemini-4-hydrogen"
+  ],
+  "modelThinkingLevels": {
+    "openai/gpt-6.2-sol": "xhigh",
+    "vercel-ai-gateway/google/gemini-4-neon": "high"
+  },
+  "advisorModel": "openai/gpt-6.2-astra",
+  "terminal": {
+    "showTerminalProgress": true
+  },
+  "transport": "websocket",
+  "collapseChangelog": true,
+  "quietStartup": true,
+  "hideThinkingBlock": true,
+  "showCacheMissNotices": true,
+  "enableInstallTelemetry": false,
+  "defaultProjectTrust": "always",
+  "codemode": {
+    "mode": "only"
+  },
+  "packages": [
+    "npm:pi-open-tui",
+    "npm:@nothumanwork/pi-atlassian",
+    "npm:@nothumanwork/pi-create-document",
+    "npm:@nothumanwork/pi-worktree",
+    "npm:@nothumanwork/pi-loggly",
+    "npm:@nothumanwork/pi-fast",
+    "npm:@nothumanwork/pi-remote",
+    "npm:@nothumanwork/pi-advisor",
+    "npm:@nothumanwork/pi-background-compaction",
+    "npm:@nothumanwork/pi-idle-compaction"
+  ],
+  "backgroundCompaction": {
+    "enabled": true,
+    "model": "openai/gpt-6.1-terra"
+  },
+  "idleCompaction": {
+    "enabled": true,
+    "tokenThreshold": 100000,
+    "idleMinutes": 5
+  },
+  "fast": {
+    "ultrafastModels": [
+      "gpt-6.2-sol"
+    ]
+  }
+}

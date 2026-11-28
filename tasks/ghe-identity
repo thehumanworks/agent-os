@@ -1,0 +1,36 @@
+#!/usr/bin/env -S mise exec doppler -- bash
+#MISE description="Write the work git identity (GIT_USER_NAME/EMAIL from doppler) for enterprise repos"
+#USAGE flag "-p --project <name>" help="doppler project" default="tools"
+#USAGE flag "-c --config <config>" help="doppler config holding GIT_USER_NAME and GIT_USER_EMAIL" default="ghe"
+
+set -euo pipefail
+
+# dotfiles/git/gitconfig includes this file for remotes on the enterprise host.
+dest="${XDG_CONFIG_HOME:-$HOME/.config}/git/enterprise-identity.gitconfig"
+
+# Offline no-op once written; delete the file to refresh it.
+if [[ -s "$dest" ]]; then
+  echo "work git identity already present at $dest, skipping"
+  exit 0
+fi
+
+if [[ -z "${DOPPLER_TOKEN:-}" && -z "$(doppler configure get token --plain 2>/dev/null)" ]]; then
+  echo "ghe-identity: doppler isn't authenticated; run 'doppler login' or set DOPPLER_TOKEN, then rerun 'mise run ghe-identity'" >&2
+  exit 1
+fi
+
+name="$(doppler secrets get GIT_USER_NAME -p "$usage_project" -c "$usage_config" --plain 2>/dev/null || true)"
+email="$(doppler secrets get GIT_USER_EMAIL -p "$usage_project" -c "$usage_config" --plain 2>/dev/null || true)"
+if [[ -z "$name" && -z "$email" ]]; then
+  echo "ghe-identity: $usage_project/$usage_config has no GIT_USER_NAME or GIT_USER_EMAIL; enterprise commits use the default identity" >&2
+  exit 0
+fi
+
+mkdir -p "$(dirname "$dest")"
+tmp="$(mktemp "$dest.XXXXXX")"
+trap 'rm -f "$tmp"' EXIT
+[[ -z "$name" ]] || git config --file "$tmp" user.name "$name"
+[[ -z "$email" ]] || git config --file "$tmp" user.email "${email,,}"
+chmod 600 "$tmp"
+mv "$tmp" "$dest"
+echo "wrote work git identity to $dest"

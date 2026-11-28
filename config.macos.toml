@@ -1,0 +1,75 @@
+# macOS (Apple Silicon) only, loaded via auto_env (os = "macos").
+# Homebrew must already be installed; it also pulls in the Xcode Command Line Tools,
+# which cover apt's build-essential (clang, make, git).
+
+[bootstrap.packages]
+# no prebuilt aqua binaries for macos-arm64
+"brew:btop" = "latest"
+"brew:eza" = "latest"
+
+# apt equivalents that macOS doesn't ship (or ships outdated/limited versions of)
+"brew:git" = "latest"     # Apple Git from CLT lags behind
+"brew:gnupg" = "latest"
+"brew:xz" = "latest"
+"brew:zstd" = "latest"
+"brew:rsync" = "latest"   # macOS ships openrsync, which lacks many flags
+"brew:tmux" = "latest"
+"brew:bash-completion@2" = "latest"
+"brew:watch" = "latest"   # from procps on Linux
+"brew:pkgconf" = "latest"   # apt:pkg-config
+"brew:openssl@3" = "latest" # apt:libssl-dev
+"brew:gopls" = "latest"     # Go language server for neovim (no mise package)
+
+# GNU userland: macOS ships bash 3.2 and BSD tools. Scripts written by people
+# and agents usually assume GNU behaviour (`sed -i`, `date -d`, `readlink -f`, ...).
+"brew:bash" = "latest"
+"brew:coreutils" = "latest"
+"brew:findutils" = "latest"
+"brew:gnu-sed" = "latest"
+"brew:gnu-tar" = "latest"
+"brew:grep" = "latest"
+"brew:gawk" = "latest"
+"brew:diffutils" = "latest"
+
+# Already on macOS, no brew needed: ca-certificates, curl, openssh, unzip, zip,
+# less, file, lsof, dig (dnsutils), sqlite3. locales don't apply.
+
+[env]
+# Put the GNU tools first under their normal names (sed, grep, tar, ...).
+_.path = [
+  "/opt/homebrew/opt/coreutils/libexec/gnubin",
+  "/opt/homebrew/opt/findutils/libexec/gnubin",
+  "/opt/homebrew/opt/gnu-sed/libexec/gnubin",
+  "/opt/homebrew/opt/gnu-tar/libexec/gnubin",
+  "/opt/homebrew/opt/grep/libexec/gnubin",
+  "/opt/homebrew/opt/gawk/libexec/gnubin",
+  "/opt/homebrew/bin",
+]
+
+[bootstrap.settings.macos.finder]
+show_all_files = true
+show_pathbar = true
+show_status_bar = true
+show_extensions_warning = false
+sort_folders_first = true
+preferred_view_style = "list"
+save_new_documents_to_cloud = false
+
+[bootstrap.settings.macos.keyboard]
+press_and_hold = false              # key repeat instead of the accent popup (vim)
+key_repeat = 2
+initial_key_repeat = 15
+automatic_capitalization = false
+automatic_spelling_correction = false
+
+[bootstrap.settings.macos.defaults]
+# Show every file extension, and stop "smart" text substitution mangling code.
+"NSGlobalDomain" = { AppleShowAllExtensions = true, NSAutomaticQuoteSubstitutionEnabled = false, NSAutomaticDashSubstitutionEnabled = false, NSAutomaticPeriodSubstitutionEnabled = false }
+# No .DS_Store files on network shares or USB drives.
+"com.apple.desktopservices" = { DSDontWriteNetworkStores = true, DSDontWriteUSBStores = true }
+# Screenshots as PNG without the window shadow.
+"com.apple.screencapture" = { type = "png", "disable-shadow" = true }
+
+[bootstrap.hooks]
+# Finder and the menu bar only read these on launch.
+post-defaults = "killall Finder SystemUIServer || true"

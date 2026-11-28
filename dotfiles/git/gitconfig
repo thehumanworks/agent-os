@@ -1,0 +1,84 @@
+[user]
+	name = Tomas Roda
+	email = rodat.dev@proton.me
+	useConfigOnly = true
+[init]
+	defaultBranch = main
+[core]
+	pager = delta
+	autocrlf = input
+	excludesFile = ~/.config/git/ignore
+[interactive]
+	diffFilter = delta --color-only
+[delta]
+	navigate = true
+	line-numbers = true
+	hyperlinks = true
+[commit]
+	verbose = true
+[branch]
+	sort = -committerdate
+[tag]
+	sort = version:refname
+[alias]
+	dft = difftool
+[diff]
+	algorithm = histogram
+	colorMoved = default
+	mnemonicPrefix = true
+	renames = true
+	tool = difftastic
+[difftool]
+	prompt = false
+[difftool "difftastic"]
+	cmd = difft \"$LOCAL\" \"$REMOTE\"
+[pager]
+	difftool = true
+[merge]
+	conflictStyle = zdiff3
+	tool = nvimdiff
+[pull]
+	ff = only
+[push]
+	default = simple
+	autoSetupRemote = true
+[fetch]
+	prune = true
+[rebase]
+	autoSquash = true
+	autoStash = true
+	updateRefs = true
+[rerere]
+	enabled = true
+	autoupdate = true
+# Static, so `git lfs install` never has to write into this (symlinked) file.
+[filter "lfs"]
+	clean = git-lfs clean -- %f
+	smudge = git-lfs smudge -- %f
+	process = git-lfs filter-process
+	required = true
+
+[credential "https://github.com"]
+	helper =
+	helper = !gh auth git-credential
+[credential "https://gist.github.com"]
+	helper =
+	helper = !gh auth git-credential
+[credential "https://leadforensics.ghe.com"]
+	helper =
+	helper = !gh auth git-credential
+[credential "https://gist.leadforensics.ghe.com"]
+	helper =
+	helper = !gh auth git-credential
+
+# Work identity for repos on the enterprise host. The file is written from doppler
+# (tools/ghe) by the work module's bootstrap task and stays out of this repo; without it
+# these includes do nothing.
+[includeIf "hasconfig:remote.*.url:https://leadforensics.ghe.com/**"]
+	path = ~/.config/git/enterprise-identity.gitconfig
+[includeIf "hasconfig:remote.*.url:https://*@leadforensics.ghe.com/**"]
+	path = ~/.config/git/enterprise-identity.gitconfig
+[includeIf "hasconfig:remote.*.url:ssh://git@leadforensics.ghe.com/**"]
+	path = ~/.config/git/enterprise-identity.gitconfig
+[includeIf "hasconfig:remote.*.url:git@leadforensics.ghe.com:*/**"]
+	path = ~/.config/git/enterprise-identity.gitconfig

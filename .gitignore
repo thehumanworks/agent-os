@@ -2,3 +2,7 @@ age.txt
 .venv
 __pycache__/
 .DS_Store
+
+# per-machine choices (module selection, overrides)
+miserc.local.toml
+*.local.toml

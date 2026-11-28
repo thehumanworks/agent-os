@@ -1,0 +1,22 @@
+{
+  "mcpServers": {
+    "exa": {
+      "url": "https://mcp.exa.ai/mcp",
+      "type": "http",
+      "description": "Exa powered web search",
+      "headers": { "Authorization": "Bearer ${EXA_API_KEY}" }
+    },
+    "cns": {
+      "type": "stdio",
+      "command": "cns",
+      "args": ["mcp"],
+      "description": "Run commands across the network of connected devices via CNS"
+    },
+    "wit": {
+      "type": "stdio",
+      "command": "wit",
+      "args": ["mcp"],
+      "description": "Run POSIX-like commands to explore remote github repos."
+    }
+  }
+}

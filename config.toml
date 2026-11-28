@@ -1,64 +1,272 @@
 [settings]
 color = true
-minimum_release_age = "0"
+minimum_release_age = "0d"
 experimental = true
+upgrade.auto_prune = true
+self_update.auto = true
+self_update.check_duration = "1d"
+tool_update.global_auto = true
+prereleases = true
+color_theme = "charm"
+lockfile_platforms = [
+  "linux-x64",
+  "linux-arm64",
+  "linux-x64-musl",
+  "linux-arm64-musl",
+  "macos-arm64",
+]
+
+[settings.github]
+credential_command = 'gh auth token --hostname "$MISE_CREDENTIAL_HOST"'
 
 [settings.npm]
 shell_out = true
+bun = true
+
+[settings.python]
+uv_venv_auto = true
+venv_stdlib = true
+
+[settings.prune]
+forget_unused_after = "30d"
+
+[settings.age]
+strict = false
 
 [tool_alias]
 avlt = "pypi:git+https://github.com/thehumanworks/agent-vault"
 cns = "github:thehumanworks/capnshell"
+lightpanda = "github:lightpanda-io/browser"
+jiradiff = "npm:git+https://github.com/thehumanworks/jiradiff"
+wit = "github:thehumanworks/wit"
+brain = "pypi:git+https://github.com/thehumanworks/brain"
+kbtd = "pypi:git+https://github.com/thehumanworks/kbtd"
+
+# Modules (selected per machine in miserc.local.toml, e.g. `env = ["work"]`):
+#   config.work.toml    leadforensics GHE host + login
+# OS files (config.linux.toml / config.macos.toml) load automatically via auto_env.
 
 [tools]
+# agents
 avlt = "latest"
-gh = "latest"
-neovim = "latest"
-node = "latest"
-cns = "latest"
-doppler = "latest"
-age = "latest"
+brain = "latest"
 codex = "latest"
+claude = "latest"
 pi = "latest"
-uv = "latest"
-ripgrep = "latest"
-fd = "latest"
-fzf = "latest"
+wit = "latest"
 
+gh = "2.105.0"
+neovim = "0.12.6"
+node = "26.13.1"
+cns = "latest"
+doppler = "3.77.1"
+lightpanda = "latest"
+age = "1.3.2"
+uv = "0.13.10"
+ripgrep = "16.0.0"
+fd = "10.5.2"
+fzf = "0.75.0"
+
+# runtimes
+python = "3.15.2"
+bun = "1.4.5"
+pnpm = "12.23.0"
+
+# core cli
+jq = "1.8.2"
+yq = "4.54.3"
+bat = "0.27.0"
+eza = "0.23.5"
+zoxide = "0.10.0"
+sd = "1.1.0"
+btop = "1.4.8"
+watchexec = "2.8.0"
+just = "1.59.0"
+ast-grep = "0.51.3"
+usage = "7.4.1"
+
+# git
+delta = "0.22.0"
+difftastic = "0.72.0"
+lazygit = "0.66.3"
+lefthook = "2.2.4"
+git-lfs = "3.8.1"
+
+# lint / format
+shellcheck = "0.11.0"
+shfmt = "3.14.1"
+actionlint = "1.7.12"
+taplo = "0.10.0"
+stylua = "2.6.0"
+ruff = "0.17.6"
+ty = "0.0.112"
+"npm:prettier" = "3.10.1"
+"pipx:yamllint" = "1.38.0"
+hadolint = "2.15.1"
+tree-sitter = "0.27.2"
+
+# neovim language servers (taplo, ruff and ty above double as servers)
+lua-language-server = "3.19.2"
+marksman = "2026-02-08"
+"npm:bash-language-server" = "5.8.1"
+"npm:typescript" = "7.0.2"
+"npm:typescript-language-server" = "6.1.0"
+"npm:vscode-langservers-extracted" = "4.10.0"
+"npm:yaml-language-server" = "2.0.0"
+
+# secrets / security
+sops = "3.13.3"
+gitleaks = "8.30.1"
+
+# productivity
+kbtd = "latest"
+twg = "1.4.8"
+jiradiff = "latest"
+
+# Run agents through agent-vault so their API keys come from doppler.
 [wrappers.pi]
 command = "avlt"
-args = [
-  "-p","agents",
-  "-c","pi",
-  "pi"
-]
+args = ["-p", "agents", "-c", "pi", "pi"]
 
 [wrappers.codex]
 command = "avlt"
+args = ["-p", "agents", "-c", "codex", "codex"]
+
+[wrappers.claude]
+command = "avlt"
+args = ["-p", "agents", "-c", "claude-code", "claude"]
+
+[wrappers.jiradiff]
+command = "doppler"
 args = [
-  "-p","agents",
-  "-c","codex",
-  "codex"
+  "run",
+  "--only-secrets",
+  "ATLASSIAN_API_TOKEN",
+  "--only-secrets",
+  "ATLASSIAN_API_USERNAME",
+  "--only-secrets",
+  "ATLASSIAN_BASE_URL",
+  "--",
+  "jiradiff",
 ]
 
+[wrappers.twg]
+command = "doppler"
+args = [
+  "run",
+  "--only-secrets",
+  "TWG_USER",
+  "--only-secrets",
+  "TWG_SITE",
+  "--only-secrets",
+  "TWG_TOKEN",
+  "--",
+  "twg",
+]
+
+# bash activates mise from dotfiles/bash/rc.bash (and ~/.bash_profile below), so only zsh
+# needs mise's activation block.
 [bootstrap.mise_shell_activate]
-bash = true
+bash = false
 zsh = true
 
-[bootstrap.hooks]
-post-tools = { run = '''
-mise run ghs -p tools -c gh
-mise run ghs -p tools -c ghe -h leadforensics.ghe.com
-''' }
+# `ghs` pulls GH_TOKEN from doppler, which needs either `doppler login` or a service
+# token. Check with `mise bootstrap secrets status`.
+[bootstrap.secrets.doppler_token]
+env = "DOPPLER_TOKEN"
+description = "Doppler token with read access to the 'tools' project (skip if already logged in with `doppler login`)"
+allow_empty = true
 
+# Runs last in `mise bootstrap` (skip with `--skip task`). Each module adds its own
+# `bootstrap:<name>` task; everything here must be safe to rerun.
+[tasks.bootstrap]
+description = "Post-bootstrap setup (runs every bootstrap:* task from the loaded modules)"
+depends = ["bootstrap:*"]
+
+[tasks."bootstrap:gh"]
+description = "Log gh into github.com from doppler"
+run = "mise run ghs -p tools -c gh"
+
+[tasks."bootstrap:nvim"]
+description = "Install neovim plugins (vim.pack) and treesitter parsers headless"
+run = "nvim --headless -c 'lua require(\"home.plugins\").sync()' -c 'qa'"
+
+[tasks."bootstrap:brain"]
+description = "Set up brain: session-start hooks for Claude Code, Codex and Pi, plus the indexing service"
+shell = "bash -c"
+# The hooks hold brain's full path (the mise shim). The service needs launchd or a systemd
+# user session, which containers often lack, so it's skipped there.
+run = '''
+# brain records the `brain` it finds on PATH. In a task (or via the shim) that's the
+# versioned install dir, which breaks on upgrade. Run the binary directly with the shims
+# first on PATH so it records the stable shim instead.
+brain_bin=$(mise which brain)
+export PATH="${MISE_DATA_DIR:-$HOME/.local/share/mise}/shims:$PATH"
+"$brain_bin" install --quiet --claude --codex --pi
+# Only when missing, so an existing unit (e.g. one home-manager owns) is left alone.
+if [[ $(uname -s) == Darwin ]] || systemctl --user show-environment >/dev/null 2>&1; then
+  "$brain_bin" install --check --quiet --service >/dev/null || "$brain_bin" install --quiet --service
+fi
+'''
+
+[tasks.drift]
+description = "Exit non-zero when this machine differs from the config"
+run = [
+  "mise bootstrap status --missing",
+  "mise bootstrap plan --detailed-exitcode",
+]
+
+# Ported from ~/.config/home-manager. Files only we write are symlinks into this repo.
+# Files an app also writes (gh, codex, Claude Code, pi settings) are real files per machine
+# with our keys merged in, so app state (hooks with machine paths, changelog versions)
+# never lands in this public repo. On a home-manager machine, config.local.toml
+# (gitignored) turns off the entries home-manager owns there.
 [dotfiles]
-"~/.bash_profile/activate-rc" = { line = "if [[ -f ~/.bashrc ]]; then . ~/.bashrc; fi", position = "prepend" }
-"~/.gitconfig" = { source = "dotfiles/.gitconfig", mode = "symlink" }
+# shell
+# mise owns both startup files outright, as home-manager does.
+"~/.config/bash/rc.bash" = { source = "dotfiles/bash/rc.bash", mode = "symlink" }
+"~/.bashrc" = { source = "dotfiles/bash/bashrc", mode = "copy" }
+"~/.bash_profile" = { source = "dotfiles/bash/bash_profile", mode = "copy" }
+
+# git
+"~/.gitconfig" = { source = "dotfiles/git/gitconfig", mode = "symlink" }
+"~/.config/git/ignore" = { source = "dotfiles/git/ignore", mode = "symlink" }
+# a copy: gh writes this file on `gh config set` / `gh alias set`
+"~/.config/gh/config.yml" = { source = "dotfiles/gh/config.yml", mode = "copy" }
+
+# editor and terminal tools
+"~/.config/nvim" = { source = "dotfiles/nvim", mode = "symlink" }
+"~/.config/tmux/tmux.conf" = { source = "dotfiles/tmux/tmux.conf", mode = "symlink" }
+"~/.config/bat/config" = { source = "dotfiles/bat/config", mode = "symlink" }
+"~/.config/uv/uv.toml" = { source = "dotfiles/uv/uv.toml", mode = "symlink" }
+"~/.editorconfig" = { source = "dotfiles/editorconfig", mode = "symlink" }
 
 # agents
-"~/.pi/agent/settings.json" = { source = "dotfiles/.pi/agent/settings.json", mode = "symlink" }
-"~/.pi/agent/models.json" = { source = "dotfiles/.pi/agent/models.json", mode = "symlink" }
-"~/.pi/agent/mcp.json" = { source = "dotfiles/.pi/agent/mcp.json", mode = "symlink" }
+"~/.claude/settings.json/shared" = { source = "dotfiles/claude/settings.json", merge = true }
+"~/.codex/config.toml/shared" = { source = "dotfiles/codex/config.toml", merge = true }
+"~/.pi/agent/settings.json/shared" = { source = "dotfiles/pi/agent/settings.json", merge = true }
+"~/.pi/agent/models.json" = { source = "dotfiles/pi/agent/models.json", mode = "symlink" }
+"~/.pi/agent/mcp.json" = { source = "dotfiles/pi/agent/mcp.json", mode = "symlink" }
+# defaults only: live TUI toggles stay with pi
+"~/.pi/agent/open-tui.json/defaults" = { source = "dotfiles/pi/agent/open-tui.json", merge = "missing" }
+
+# lazygit reads a different directory on macOS
+[dotfiles."~/.config/lazygit/config.yml"]
+source = "dotfiles/lazygit/config.yml"
+mode = "symlink"
+variants = [
+  { os = "macos", target = "~/Library/Application Support/lazygit/config.yml" },
+  { default = true },
+]
 
 [env]
-IS_SANDBOX=1
+IS_SANDBOX = 1
+# from home-manager home.sessionVariables
+EDITOR = "nvim"
+VISUAL = "nvim"
+PAGER = "less"
+LESS = "-FRX"
+NODE_USE_SYSTEM_CA = "1"
+UV_SYSTEM_CERTS = "true"
+DOPPLER_PROJECT = "vault"
+DOPPLER_CONFIG = "prd"
