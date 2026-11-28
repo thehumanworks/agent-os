@@ -56,6 +56,7 @@ deploys it on `mise bootstrap` (or `mise dot apply`).
 ```sh
 mise bootstrap --update   # pull this repo, refresh packages, re-apply
 mise run drift            # non-zero exit when the machine differs from the config
+mise run oci -- -it -- bash   # rootless container of this setup (nix podman + bwrap; ~/oci.sh links here)
 mise bootstrap unapply work   # remove a module's dotfiles after dropping it from miserc.local.toml
 ```
 

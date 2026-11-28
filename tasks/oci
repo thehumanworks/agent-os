@@ -1,0 +1,191 @@
+#!/usr/bin/env bash
+#MISE description="Run `mise oci run --include-global` rootless (nix podman + bwrap): mise run oci -- -it -- bash"
+# Run mise's Podman hand-off in a disposable single-UID namespace.
+set -euo pipefail
+
+if [[ ${1:-} == --help || ${1:-} == -h ]]; then
+  cat <<'HELP'
+Usage: mise run oci -- (or ~/oci.sh) [OPTIONS] [MISE OCI RUN FLAGS] [-- CMD...]
+
+Run a local smoke test with mise and Podman. Requires nix and mise on PATH.
+Nix provides Podman and Bubblewrap without sudo or a profile install.
+The first run may download those packages.
+For browser login with a loopback callback:
+  ./mise-oci.sh --network host -it -- bash
+
+  --network pasta|host|none       Isolated outbound networking by default;
+                                  host shares the host network, none is offline.
+  -p, --publish HOST:CONTAINER    Forward a TCP port on host 127.0.0.1 (pasta only).
+  -e, --env KEY[=VALUE]           Set a runtime value or forward an exported key.
+  --secret NAME=FILE              Mount a file at /run/secrets/NAME at runtime.
+
+Use trusted images. In host mode, the container can reach host-local services
+and listeners can expose host ports. Use --env KEY or --secret for credentials
+instead of putting values in command arguments. File owners collapse to one
+UID/GID, cgroups are disabled, and container storage is discarded on exit.
+HELP
+  exit 0
+fi
+
+die() {
+  printf 'mise-oci: %s\n' "$*" >&2
+  exit 2
+}
+
+require_tool() {
+  if ! command -v "$1" >/dev/null; then
+    printf 'mise-oci: %s not found in PATH; see %s --help\n' "$1" "$0" >&2
+    exit 127
+  fi
+}
+
+# Re-enter once with the Nix tools on PATH, preserving argv, cwd, and the TTY.
+if [[ ${MISE_OCI_IN_NIX_SHELL:-} != 1 ]]; then
+  require_tool nix
+  exec nix --extra-experimental-features 'nix-command flakes' \
+    shell nixpkgs#podman nixpkgs#bubblewrap \
+    -c env MISE_OCI_IN_NIX_SHELL=1 bash -- "${BASH_SOURCE[0]}" "$@"
+fi
+unset MISE_OCI_IN_NIX_SHELL
+
+network=pasta
+mise_args=()
+ports=()
+secret_mounts=()
+while (($#)); do
+  flag=${1%%=*}
+  case "$flag" in
+  --)
+    mise_args+=("$@")
+    break
+    ;;
+  --network | --publish | -p | --secret)
+    if [[ $1 == *=* ]]; then
+      value=${1#*=}
+    else
+      [[ $# -gt 1 && $2 != -* ]] || die "$flag requires a value"
+      value=$2
+      shift
+    fi
+    case "$flag" in
+    --network)
+      case "$value" in
+      pasta | host | none) network=$value ;;
+      *) die "--network must be pasta, host, or none" ;;
+      esac
+      ;;
+    --publish | -p)
+      mapping=${value#127.0.0.1:}
+      [[ $mapping =~ ^[0-9]{1,5}:[0-9]{1,5}$ ]] ||
+        die "--publish expects HOST_PORT:CONTAINER_PORT (127.0.0.1 only)"
+      ports+=(--publish "127.0.0.1:$mapping")
+      ;;
+    --secret)
+      name=${value%%=*}
+      file=${value#*=}
+      [[ $value == *=* && $name =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]] ||
+        die "--secret expects NAME=FILE"
+      [[ -f $file && -r $file ]] || die "--secret $name needs a readable regular file"
+      [[ $file == /* ]] || file="$PWD/$file"
+      # Quote the source field for Podman's CSV mount syntax.
+      quoted_file=${file//\"/\"\"}
+      secret_mounts+=(--mount "type=bind,\"source=$quoted_file\",target=/run/secrets/$name,ro,noexec,nosuid,nodev")
+      ;;
+    esac
+    ;;
+  *) mise_args+=("$1") ;;
+  esac
+  shift
+done
+[[ $network == pasta || ${#ports[@]} == 0 ]] || die "--publish requires --network pasta"
+
+for tool in mise podman bwrap; do
+  require_tool "$tool"
+done
+
+podman_bin=$(type -P podman)
+# VFS copies image layers into the writable layer. WSL can mount /tmp as a
+# small tmpfs, so keep this disposable store on the Linux disk by default.
+state_root=${MISE_OCI_STATE_ROOT:-"$HOME/.local/state/mise-oci"}
+mkdir -p -- "$state_root"
+state=$(mktemp -d -- "$state_root/run.XXXXXXXX")
+trap 'rm -rf -- "$state"' EXIT
+mkdir -p "$state"/{bin,config/containers,data}
+mkdir -m 0700 "$state/run" "$state/tmp"
+: >"$state/empty"
+printf '%s\0' --network "$network" "${ports[@]}" "${secret_mounts[@]}" >"$state/run-args"
+
+cat >"$state/containers.conf" <<'TOML'
+[containers]
+cgroups = "disabled"
+
+[engine]
+cgroup_manager = "cgroupfs"
+events_logger = "file"
+TOML
+
+cat >"$state/storage.conf" <<'TOML'
+[storage]
+driver = "vfs"
+
+[storage.options.vfs]
+ignore_chown_errors = "true"
+TOML
+
+# Allow the local OCI layouts produced by mise, not direct registry pulls.
+cat >"$state/config/containers/policy.json" <<'JSON'
+{
+  "default": [{"type": "reject"}],
+  "transports": {"oci": {"": [{"type": "insecureAcceptAnything"}]}}
+}
+JSON
+
+# Give only Podman the temporary XDG directories; mise keeps its own config.
+cat >"$state/bin/podman" <<'SHIM'
+#!/usr/bin/env bash
+set -euo pipefail
+state=$MISE_OCI_STATE
+export XDG_CONFIG_HOME="$state/config"
+export XDG_DATA_HOME="$state/data"
+export XDG_RUNTIME_DIR="$state/run"
+export CONTAINERS_CONF="$state/containers.conf"
+export CONTAINERS_STORAGE_CONF="$state/storage.conf"
+unset CONTAINERS_CONF_OVERRIDE STORAGE_DRIVER STORAGE_OPTS
+
+# These options belong to podman run, not to the image build, pull or cleanup.
+if [[ ${1:-} == run ]]; then
+  mapfile -d '' -t run_args <"$state/run-args"
+  shift
+  set -- run "${run_args[@]}" "$@"
+fi
+exec "$MISE_OCI_PODMAN" --remote=false "$@"
+SHIM
+chmod +x "$state/bin/podman"
+
+# Hide the subordinate ID ranges only inside this mount namespace.
+# The separate PID namespace shuts down Podman's pause process on exit.
+subids=()
+for file in /etc/subuid /etc/subgid; do
+  if [[ -f $file ]]; then
+    subids+=(--ro-bind "$state/empty" "$file")
+  fi
+done
+
+# mise installs [bootstrap.packages] apt entries into the image with dpkg in a chroot,
+# which needs real root. This run is rootless, so skip system packages in the build and
+# start from a Debian image that already carries what those apt entries provide (git,
+# curl, ssh, build tools, pkg-config, libssl-dev). Pass --from to pick another base.
+from_args=(--from buildpack-deps:bookworm)
+for arg in "${mise_args[@]}"; do
+  [[ $arg == -- ]] && break
+  [[ $arg == --from || $arg == --from=* ]] && from_args=()
+done
+
+bwrap --die-with-parent --unshare-user --unshare-pid \
+  --bind / / --dev-bind /dev /dev --proc /proc "${subids[@]}" \
+  --setenv PATH "$state/bin:$PATH" \
+  --setenv TMPDIR "$state/tmp" \
+  --setenv MISE_OCI_STATE "$state" \
+  --setenv MISE_OCI_PODMAN "$podman_bin" \
+  --setenv MISE_SYSTEM_PACKAGES_MANAGERS none \
+  mise oci run --engine podman --include-global "${from_args[@]}" "${mise_args[@]}"

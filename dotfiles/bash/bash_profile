@@ -1,6 +1,15 @@
 # Managed by mise (~/.config/mise/dotfiles/bash).
 # Login shells, including non-interactive ones such as an agent's `bash -lc`, get mise's
-# tools through its shims; interactive shells then fully activate mise in rc.bash.
-export PATH="$HOME/.local/bin:${MISE_DATA_DIR:-$HOME/.local/share/mise}/shims:$PATH"
+# tools here (/etc/profile may have reset PATH); interactive shells then fully activate
+# mise in rc.bash.
+export PATH="$HOME/.local/bin:$PATH"
+_mise_shims="${MISE_DATA_DIR:-$HOME/.local/share/mise}/shims"
+if [[ -n $(ls -A "$_mise_shims" 2>/dev/null) ]]; then
+  export PATH="$_mise_shims:$PATH"
+elif command -v mise >/dev/null; then
+  # No shims (e.g. a `mise oci` image): ask mise for the tool PATH directly.
+  eval "$(mise env -s bash)"
+fi
+unset _mise_shims
 
 [[ -f ~/.bashrc ]] && . ~/.bashrc
