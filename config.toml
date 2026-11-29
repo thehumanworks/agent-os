@@ -176,17 +176,17 @@ zsh = true
 [bootstrap.secrets.doppler_token]
 env = "DOPPLER_TOKEN"
 description = "Doppler token with read access to the 'tools' project (skip if already logged in with `doppler login`)"
+allow_empty = false
 
 [bootstrap.hooks.final]
 description = "Setup age for local secret encryption"
 run = '''
-mkdir -p ~/.config/mise
-mise exec -- age-keygen -o ~/.config/mise/age.txt
-mise exec -- doppler configure set token --scope "/" "$DOPPLER_TOKEN"
-mise exec -- doppler secrets get token GH_TOKEN -p tools -c gh --plain -- gh auth login --with-token
-mise exec -- doppler secrets get token GH_TOKEN -p tools -c ghe --plain -- gh --hostname leadforensics.ghe.com auth login --with-token
-mise exec -- gh auth setup-git && gh --hostname leadforensics.ghe.com auth setup-git
+doppler configure set token --scope "/" "$DOPPLER_TOKEN"
+doppler secrets get token GH_TOKEN -p tools -c gh --plain -- gh auth login --with-token
+doppler secrets get token GH_TOKEN -p tools -c ghe --plain -- gh --hostname leadforensics.ghe.com auth login --with-token
+gh auth setup-git && gh --hostname leadforensics.ghe.com auth setup-git
 '''
+secrets = ["DOPPLER_TOKEN"]
 
 [tasks."bootstrap:doppler"]
 run = "mise run doppler-bootstrap"
