@@ -178,7 +178,7 @@ env = "DOPPLER_TOKEN"
 description = "Doppler token with read access to the 'tools' project (skip if already logged in with `doppler login`)"
 allow_empty = false
 
-[bootstrap.hooks.final]
+[tasks.bootstrap]
 description = "Setup age for local secret encryption"
 run = '''
 doppler configure set token --scope "/" "$DOPPLER_TOKEN"
