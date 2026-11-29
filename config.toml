@@ -178,67 +178,20 @@ env = "DOPPLER_TOKEN"
 description = "Doppler token with read access to the 'tools' project (skip if already logged in with `doppler login`)"
 allow_empty = true
 
-# Runs last in `mise bootstrap` (skip with `--skip task`). Each module adds its own
-# `bootstrap:<name>` task; everything here must be safe to rerun.
-[tasks.bootstrap]
-description = "Post-bootstrap setup (runs every bootstrap:* task from the loaded modules)"
-depends = ["bootstrap:*"]
-
-[tasks."bootstrap:gh"]
-description = "Log gh into github.com from doppler"
-run = "mise run ghs -p tools -c gh"
-
-[tasks."bootstrap:nvim"]
-description = "Install neovim plugins (vim.pack) and treesitter parsers headless"
-# Script mode skips init.lua's background install and reports Lua failures to mise.
-# At tree-sitter's default -O2, GCC can exhaust memory on gitcommit even building alone.
+[bootstrap.hooks.final]
+description = "Setup age for local secret encryption"
 run = '''
-CFLAGS="${CFLAGS:+$CFLAGS }-O1" nvim -l - <<'LUA'
-require("home.plugins").setup({ sync = true })
-LUA
-'''
-
-[tasks."bootstrap:brain"]
-description = "Set up brain: session-start hooks for Claude Code, Codex and Pi, plus the indexing service"
-shell = "bash -c"
-# The hooks hold brain's full path (the mise shim). The service needs launchd or a systemd
-# user session, which containers often lack, so it's skipped there.
-run = '''
-# brain records the `brain` it finds on PATH. In a task (or via the shim) that's the
-# versioned install dir, which breaks on upgrade. Run the binary directly with the shims
-# first on PATH so it records the stable shim instead.
-brain_bin=$(mise which brain)
-export PATH="${MISE_DATA_DIR:-$HOME/.local/share/mise}/shims:$PATH"
-"$brain_bin" install --quiet --claude --codex --pi
-# Only when missing, so an existing unit (e.g. one home-manager owns) is left alone.
-if [[ $(uname -s) == Darwin ]] || systemctl --user show-environment >/dev/null 2>&1; then
-  "$brain_bin" install --check --quiet --service >/dev/null || "$brain_bin" install --quiet --service
-fi
+mkdir -p ~/.config/mise
+mise exec -- age-keygen -o ~/.config/mise/age.txt
+mise exec -- doppler configure set token --scope "/" "$DOPPLER_TOKEN"
+mise exec -- doppler secrets get token GH_TOKEN -p tools -c gh --plain -- gh auth login --with-token
+mise exec -- doppler secrets get token GH_TOKEN -p tools -c ghe --plain -- gh --hostname leadforensics.ghe.com auth login --with-token
+mise exec -- gh auth setup-git && gh --hostname leadforensics.ghe.com auth setup-git
 '''
 
 [tasks."bootstrap:doppler"]
 run = "mise run doppler-bootstrap"
 
-[tasks.drift]
-description = "Exit non-zero when this machine differs from the config"
-shell = "bash -c"
-run = '''
-set -euo pipefail
-# Check required tool versions before ignoring any absences.
-mise install --dry-run-code
-# bootstrap status also counts uninstalled lazy tools as missing. Exclude only the
-# remaining missing tools for that command; preserve existing disable_tools settings.
-disabled=$(mise settings get disable_tools)
-skip=$(mise ls --current --missing --json | jq -r --argjson disabled "$disabled" '(keys + $disabled) | unique | join(",")')
-MISE_DISABLE_TOOLS="$skip" mise bootstrap status --missing
-mise bootstrap plan --detailed-exitcode
-'''
-
-# Ported from ~/.config/home-manager. Files only we write are symlinks into this repo.
-# Files an app also writes (gh, codex, Claude Code, pi settings) are real files per machine
-# with our keys merged in, so app state (hooks with machine paths, changelog versions)
-# never lands in this public repo. On a home-manager machine, config.local.toml
-# (gitignored) turns off the entries home-manager owns there.
 [dotfiles]
 # shell
 # mise owns both startup files outright, as home-manager does.
