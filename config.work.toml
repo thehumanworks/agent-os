@@ -5,12 +5,21 @@
 [settings.github]
 enterprise_hosts = ["leadforensics.ghe.com"]
 
-[tasks."bootstrap:ghe"]
-description = "Log gh into leadforensics.ghe.com from doppler"
-# after github.com: both logins write gh's hosts.yml
-depends = ["bootstrap:gh"]
-run = "mise run ghs -p tools -c ghe -h leadforensics.ghe.com"
-
-[tasks."bootstrap:ghe-identity"]
-description = "Write the work git identity for leadforensics.ghe.com repos from doppler"
-run = "mise run ghe-identity -p tools -c ghe"
+[tasks.bootstrap]
+description = "Setup git and github identity for 'leadforensics.ghe.com'"
+run = [
+  { task = "ghs", args = [
+    "-p",
+    "tools",
+    "-c",
+    "ghe",
+    "-h",
+    "leadforensics.ghe.com",
+  ] },
+  { task = "ghe-identity", args = [
+    "-p",
+    "tools",
+    "-c",
+    "ghe",
+  ] },
+]

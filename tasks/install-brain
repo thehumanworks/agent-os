@@ -1,0 +1,4 @@
+#!/usr/bin/env -S mise exec -- bash
+#MISE description = "Install 'brain' as a service for agent memory."
+set -euo pipefail
+brain install

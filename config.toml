@@ -171,25 +171,33 @@ args = [
 bash = false
 zsh = true
 
-# `ghs` pulls GH_TOKEN from doppler, which needs either `doppler login` or a service
-# token. Check with `mise bootstrap secrets status`.
 [bootstrap.secrets.doppler_token]
 env = "DOPPLER_TOKEN"
 description = "Doppler token with read access to the 'tools' project (skip if already logged in with `doppler login`)"
 allow_empty = false
 
-[tasks.bootstrap]
-description = "Setup age for local secret encryption"
-run = '''
-doppler configure set token --scope "/" "$DOPPLER_TOKEN"
-doppler secrets get token GH_TOKEN -p tools -c gh --plain -- gh auth login --with-token
-doppler secrets get token GH_TOKEN -p tools -c ghe --plain -- gh --hostname leadforensics.ghe.com auth login --with-token
-gh auth setup-git && gh --hostname leadforensics.ghe.com auth setup-git
+[bootstrap.files."~/.doppler/.doppler.yaml"]
+content = '''
+scoped:
+  /:
+    token: {{ secret(name="doppler_token") }}
 '''
-secrets = ["DOPPLER_TOKEN"]
+template = true
+mode = "0600"
 
-[tasks."bootstrap:doppler"]
-run = "mise run doppler-bootstrap"
+[tasks.bootstrap]
+description = "Setup git and github identity for github.com"
+run = [
+  { task = "ghs", args = [
+    "-p",
+    "tools",
+    "-c",
+    "gh",
+    "-h",
+    "github.com",
+  ] },
+  { task = "install-brain" },
+]
 
 [dotfiles]
 # shell
