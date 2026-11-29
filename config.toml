@@ -176,7 +176,6 @@ zsh = true
 [bootstrap.secrets.doppler_token]
 env = "DOPPLER_TOKEN"
 description = "Doppler token with read access to the 'tools' project (skip if already logged in with `doppler login`)"
-allow_empty = true
 
 [bootstrap.hooks.final]
 description = "Setup age for local secret encryption"
