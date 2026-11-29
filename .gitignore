@@ -6,3 +6,6 @@ __pycache__/
 # per-machine choices (module selection, overrides)
 miserc.local.toml
 *.local.toml
+age.txt
+keys.txt
+.env*

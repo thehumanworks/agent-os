@@ -116,8 +116,9 @@ marksman = "2026-02-08"
 "npm:yaml-language-server" = "2.0.0"
 
 # secrets / security
-sops = "3.13.3"
+sops = "latest"
 gitleaks = "8.30.1"
+fnox = "1.50.0"
 
 # productivity
 kbtd = { version = "latest", lazy = true, lazy_bins = ["kbtd"] }
@@ -244,6 +245,8 @@ variants = [
 ]
 
 [env]
+MISE_SOPS_AGE_KEY_FILE = "~/.config/sops/age/keys.txt"
+_.file = { path = ".env.json", redact = true }
 IS_SANDBOX = 1
 # from home-manager home.sessionVariables
 EDITOR = "nvim"
