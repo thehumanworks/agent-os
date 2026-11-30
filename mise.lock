@@ -251,38 +251,38 @@ url = "https://github.com/anthropics/claude-code/releases/download/v2.1.332/clau
 url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/789036291"
 
 [[tools.cns]]
-version = "2.8.0"
+version = "2.33.0"
 backend = "github:thehumanworks/capnshell"
 specifiers = ["latest"]
 
 [tools.cns."platforms.linux-arm64"]
-checksum = "sha256:43d1eeb2435d8e0e2cfbab89657b82232ecbdf70d8b0c42c3aadf6df5c4b4771"
-url = "https://github.com/thehumanworks/capnshell/releases/download/v2.8.0/cns-v2.8.0-linux-arm64.tar.gz"
-url_api = "https://api.github.com/repos/thehumanworks/capnshell/releases/assets/804226908"
+checksum = "sha256:dc8987c8390025658305f03672213d6b23a13f77d01d65cf0c1d4cee7a576d80"
+url = "https://github.com/thehumanworks/capnshell/releases/download/v2.33.0/cns-v2.33.0-linux-arm64.tar.gz"
+url_api = "https://api.github.com/repos/thehumanworks/capnshell/releases/assets/813617499"
 
 [tools.cns."platforms.linux-arm64-musl"]
-checksum = "sha256:43d1eeb2435d8e0e2cfbab89657b82232ecbdf70d8b0c42c3aadf6df5c4b4771"
+checksum = "sha256:dc8987c8390025658305f03672213d6b23a13f77d01d65cf0c1d4cee7a576d80"
 checksum_source = "mise-versions"
-url = "https://github.com/thehumanworks/capnshell/releases/download/v2.8.0/cns-v2.8.0-linux-arm64.tar.gz"
-url_api = "https://api.github.com/repos/thehumanworks/capnshell/releases/assets/804226908"
+url = "https://github.com/thehumanworks/capnshell/releases/download/v2.33.0/cns-v2.33.0-linux-arm64.tar.gz"
+url_api = "https://api.github.com/repos/thehumanworks/capnshell/releases/assets/813617499"
 
 [tools.cns."platforms.linux-x64"]
-checksum = "sha256:46d76da5a51ca089ee22fcf9fbaed938f583d6a2145795bc8b21e19cfa1234d3"
+checksum = "sha256:5a127bc5fadfef868cca38f0069ee8d5845d60ab0552dede03991de7f8fc3eaa"
 checksum_source = "mise-versions"
-url = "https://github.com/thehumanworks/capnshell/releases/download/v2.8.0/cns-v2.8.0-linux-x64.tar.gz"
-url_api = "https://api.github.com/repos/thehumanworks/capnshell/releases/assets/804226992"
+url = "https://github.com/thehumanworks/capnshell/releases/download/v2.33.0/cns-v2.33.0-linux-x64.tar.gz"
+url_api = "https://api.github.com/repos/thehumanworks/capnshell/releases/assets/813617425"
 
 [tools.cns."platforms.linux-x64-musl"]
-checksum = "sha256:46d76da5a51ca089ee22fcf9fbaed938f583d6a2145795bc8b21e19cfa1234d3"
+checksum = "sha256:5a127bc5fadfef868cca38f0069ee8d5845d60ab0552dede03991de7f8fc3eaa"
 checksum_source = "mise-versions"
-url = "https://github.com/thehumanworks/capnshell/releases/download/v2.8.0/cns-v2.8.0-linux-x64.tar.gz"
-url_api = "https://api.github.com/repos/thehumanworks/capnshell/releases/assets/804226992"
+url = "https://github.com/thehumanworks/capnshell/releases/download/v2.33.0/cns-v2.33.0-linux-x64.tar.gz"
+url_api = "https://api.github.com/repos/thehumanworks/capnshell/releases/assets/813617425"
 
 [tools.cns."platforms.macos-arm64"]
-checksum = "sha256:06c3de2815e7130527a89c790a8acaf2f9aca67a839737bcdf84f208f764e2ce"
+checksum = "sha256:b7b3c26be7b52ede42af223b82737c47ec59c9a6bd1411181b9d41ef9d6ed943"
 checksum_source = "mise-versions"
-url = "https://github.com/thehumanworks/capnshell/releases/download/v2.8.0/cns-v2.8.0-darwin-arm64.tar.gz"
-url_api = "https://api.github.com/repos/thehumanworks/capnshell/releases/assets/804227185"
+url = "https://github.com/thehumanworks/capnshell/releases/download/v2.33.0/cns-v2.33.0-darwin-arm64.tar.gz"
+url_api = "https://api.github.com/repos/thehumanworks/capnshell/releases/assets/813617626"
 
 [[tools.codex]]
 version = "0.174.0-alpha.9"
@@ -698,7 +698,7 @@ url_api = "https://api.github.com/repos/hadolint/hadolint/releases/assets/496546
 provenance = "github-attestations"
 
 [[tools.jiradiff]]
-version = "8612a69708a3b85109f601fb342040de2d387dd2"
+version = "87109fbd33fa473ccfc219bf89b6f77d518c61e9"
 backend = "npm:git+https://github.com/thehumanworks/jiradiff"
 specifiers = ["latest"]
 

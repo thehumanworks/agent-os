@@ -34,10 +34,8 @@ forget_unused_after = "30d"
 strict = false
 
 [tool_alias]
-avlt = "pypi:git+https://github.com/thehumanworks/agent-vault"
 cns = "github:thehumanworks/capnshell"
 lightpanda = "github:lightpanda-io/browser"
-jiradiff = "npm:git+https://github.com/thehumanworks/jiradiff"
 wit = "github:thehumanworks/wit"
 brain = "pypi:git+https://github.com/thehumanworks/brain"
 kbtd = "pypi:git+https://github.com/thehumanworks/kbtd"
@@ -49,7 +47,6 @@ kbtd = "pypi:git+https://github.com/thehumanworks/kbtd"
 
 [tools]
 # agents
-avlt = "latest"
 brain = "latest"
 codex = "latest"
 claude = "latest"
@@ -125,19 +122,6 @@ kbtd = { version = "latest", lazy = true, lazy_bins = ["kbtd"] }
 twg = "1.4.8"
 jiradiff = "latest"
 
-# Run agents through agent-vault so their API keys come from doppler.
-[wrappers.pi]
-command = "avlt"
-args = ["-p", "agents", "-c", "pi", "pi"]
-
-[wrappers.codex]
-command = "avlt"
-args = ["-p", "agents", "-c", "codex", "codex"]
-
-[wrappers.claude]
-command = "avlt"
-args = ["-p", "agents", "-c", "claude-code", "claude"]
-
 [wrappers.jiradiff]
 command = "doppler"
 args = [
@@ -172,32 +156,17 @@ args = [
 bash = false
 zsh = true
 
-[bootstrap.secrets.doppler_token]
-env = "DOPPLER_TOKEN"
-description = "Doppler token with read access to the 'tools' project (skip if already logged in with `doppler login`)"
-allow_empty = false
-
-[bootstrap.files."~/.doppler/.doppler.yaml"]
-content = '''
-scoped:
-  /:
-    token: {{ secret(name="doppler_token") }}
-'''
-template = true
-mode = "0600"
-
 [tasks.bootstrap]
 description = "Setup git and github identity for github.com"
-run = [
-  { task = "ghs", args = [
-    "-p",
-    "tools",
-    "-c",
-    "gh",
-    "-h",
-    "github.com",
-  ] },
-  { task = "install-brain" },
+run = [{ task = "install-brain" }]
+
+[bootstrap.services.mise-history]
+builtin = "history-watch"
+
+[history.encryption]
+recipients = [
+  "age1ywxlm2a67ccd057rw0w30zvgz5g7qyaely72rs05ngdz90rgyflq7pl5wu",
+  "age1m6g7jqsuf67r6d4dks460mqsyvce535u9sc4474t52qgj2qznqrsm9jjtj",
 ]
 
 [dotfiles]
@@ -227,6 +196,8 @@ run = [
 "~/.claude/settings.json/shared" = { source = "dotfiles/claude/settings.json", merge = true }
 "~/.codex/config.toml" = { source = "dotfiles/codex/config.toml", mode = "copy", create_if_missing = true }
 "~/.codex/config.toml/shared" = { source = "dotfiles/codex/config.toml", merge = true }
+
+"~/.pi/agent/auth.json" = { mode = "track", encrypt = true }
 "~/.pi/agent/settings.json" = { source = "dotfiles/pi/agent/settings.json", mode = "copy", create_if_missing = true }
 "~/.pi/agent/settings.json/shared" = { source = "dotfiles/pi/agent/settings.json", merge = true }
 "~/.pi/agent/models.json" = { source = "dotfiles/pi/agent/models.json", mode = "symlink" }

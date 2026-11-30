@@ -4,7 +4,9 @@
       "url": "https://mcp.exa.ai/mcp",
       "type": "http",
       "description": "Exa powered web search",
-      "headers": { "Authorization": "Bearer ${EXA_API_KEY}" }
+      "headers": {
+        "Authorization": "Bearer ${EXA_API_KEY}"
+      }
     },
     "cns": {
       "type": "stdio",
@@ -17,6 +19,13 @@
       "command": "wit",
       "args": ["mcp"],
       "description": "Run POSIX-like commands to explore remote github repos."
+    },
+    "radius": {
+      "type": "http",
+      "url": "https://radius.pi.dev/mcp",
+      "auth": {
+        "provider": "radius"
+      }
     }
   }
 }

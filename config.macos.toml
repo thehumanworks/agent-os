@@ -8,17 +8,17 @@
 "brew:eza" = "latest"
 
 # apt equivalents that macOS doesn't ship (or ships outdated/limited versions of)
-"brew:git" = "latest"     # Apple Git from CLT lags behind
+"brew:git" = "latest"               # Apple Git from CLT lags behind
 "brew:gnupg" = "latest"
 "brew:xz" = "latest"
 "brew:zstd" = "latest"
-"brew:rsync" = "latest"   # macOS ships openrsync, which lacks many flags
+"brew:rsync" = "latest"             # macOS ships openrsync, which lacks many flags
 "brew:tmux" = "latest"
 "brew:bash-completion@2" = "latest"
-"brew:watch" = "latest"   # from procps on Linux
-"brew:pkgconf" = "latest"   # apt:pkg-config
-"brew:openssl@3" = "latest" # apt:libssl-dev
-"brew:gopls" = "latest"     # Go language server for neovim (no mise package)
+"brew:watch" = "latest"             # from procps on Linux
+"brew:pkgconf" = "latest"           # apt:pkg-config
+"brew:openssl@3" = "latest"         # apt:libssl-dev
+"brew:gopls" = "latest"             # Go language server for neovim (no mise package)
 
 # GNU userland: macOS ships bash 3.2 and BSD tools. Scripts written by people
 # and agents usually assume GNU behaviour (`sed -i`, `date -d`, `readlink -f`, ...).
@@ -56,7 +56,7 @@ preferred_view_style = "list"
 save_new_documents_to_cloud = false
 
 [bootstrap.settings.macos.keyboard]
-press_and_hold = false              # key repeat instead of the accent popup (vim)
+press_and_hold = false                # key repeat instead of the accent popup (vim)
 key_repeat = 2
 initial_key_repeat = 15
 automatic_capitalization = false
